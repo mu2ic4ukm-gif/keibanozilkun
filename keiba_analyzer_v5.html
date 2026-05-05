@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>競馬予想Analyzer</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Bebas+Neue&display=swap');
+:root{
+  --bg:#07070d;--s1:#0f0f18;--s2:#171724;--bd:#252538;
+  --acc:#d4a843;--red:#c94f4f;--blue:#4a8fd4;--green:#4ab87a;--warn:#e8a030;
+  --txt:#dddde8;--sub:#666688;
+  --hon:#d4a843;--tai:#4a8fd4;--tan:#e07840;--del:#44445a;--ana:#4ab87a;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--txt);font-family:'Noto Sans JP',sans-serif;min-height:100vh;}
+.wrap{max-width:980px;margin:0 auto;padding:20px 14px;}
+.hd{padding:22px 0 14px;border-bottom:1px solid var(--bd);margin-bottom:16px;text-align:center;}
+.hd h1{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:6px;color:var(--acc);}
+.hd p{font-size:11px;color:var(--sub);letter-spacing:2px;margin-top:4px;}
+.legend{display:flex;flex-wrap:wrap;gap:5px 14px;margin-bottom:16px;padding:11px 14px;background:var(--s1);border:1px solid var(--bd);border-radius:8px;}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--sub);}
+.leg-m{font-size:15px;min-width:20px;text-align:center;font-family:'Bebas Neue',sans-serif;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.full{grid-column:1/-1;}
+@media(max-width:640px){.grid2{grid-template-columns:1fr;}.full{grid-column:1;}}
+.pb{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:14px;}
+.pl{font-size:10px;letter-spacing:3px;color:var(--acc);margin-bottom:6px;display:block;}
+.ps{font-size:10px;color:#44445a;margin-bottom:8px;line-height:1.6;display:block;}
+textarea{width:100%;background:var(--s2);border:1px solid var(--bd);border-radius:5px;color:var(--txt);font-family:'Noto Sans JP',sans-serif;font-size:11px;padding:10px;resize:vertical;outline:none;line-height:1.7;}
+textarea:focus{border-color:var(--acc);}
+textarea::placeholder{color:#2a2a40;}
+.ta-lg{height:200px;}.ta-sm{height:150px;}
+.run-btn{display:block;width:100%;padding:15px;background:var(--acc);border:none;border-radius:7px;font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:4px;color:#000;cursor:pointer;margin-bottom:10px;transition:background .15s;}
+.run-btn:hover{background:#e8c060;}
+.clear-btn{display:block;width:100%;padding:9px;margin-bottom:20px;background:none;border:1px solid var(--bd);border-radius:6px;color:var(--sub);font-size:12px;cursor:pointer;}
+.result{display:none;}.result.show{display:block;}
+.sec{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:18px;margin-bottom:14px;animation:fu .4s ease both;}
+.sec-t{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:3px;color:var(--acc);border-bottom:1px solid var(--bd);padding-bottom:8px;margin-bottom:14px;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{background:var(--s2);color:var(--sub);padding:7px 8px;font-size:10px;letter-spacing:1px;border-bottom:1px solid var(--bd);text-align:center;}
+th.tl{text-align:left;}
+td{padding:9px 8px;border-bottom:1px solid var(--bd);vertical-align:middle;}
+tr:hover td{background:var(--s2);}
+.tc{text-align:center;}.tl{text-align:left;}
+.bar-w{height:4px;background:var(--bd);border-radius:2px;margin-top:4px;overflow:hidden;}
+.bar-f{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--acc),var(--red));}
+.tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;}
+.tag{font-size:10px;background:var(--s2);border:1px solid var(--bd);border-radius:2px;padding:1px 5px;color:var(--sub);}
+.tag-d{font-size:10px;background:#2a1010;border:1px solid #7a2020;border-radius:2px;padding:1px 5px;color:#e08080;}
+.mc{font-family:'Bebas Neue',sans-serif;font-size:24px;text-align:center;line-height:1;}
+.sc{font-family:'Bebas Neue',sans-serif;font-size:20px;text-align:center;}
+.tan-v{font-family:'Bebas Neue',sans-serif;font-size:15px;}
+.ib{display:inline-block;font-size:11px;font-weight:700;padding:1px 5px;border-radius:3px;min-width:28px;text-align:center;margin:0 1px;}
+.ir{background:#5a0e0e;color:#ffaaaa;}
+.io{background:#5a2e08;color:#ffcc88;}
+.iy{background:#3a3808;color:#dddd88;}
+.ig{background:#1c1c1c;color:#555;}
+.w1{background:#fff;color:#000;}.w2{background:#111;color:#fff;}
+.w3{background:#c0392b;color:#fff;}.w4{background:#2471a3;color:#fff;}
+.w5{background:#d4ac0d;color:#000;}.w6{background:#1e8449;color:#fff;}
+.w7{background:#d35400;color:#fff;}.w8{background:#c0185a;color:#fff;}
+.wc{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:13px;flex-shrink:0;}
+.div-row td{border-top:1px solid var(--bd);}
+.div-lbl{font-size:10px;letter-spacing:2px;padding:5px 8px 2px;display:block;}
+.warn-card{background:var(--s2);border:1px solid #5a3010;border-radius:7px;padding:11px 14px;display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;}
+.err{background:#2a1010;border:2px solid var(--red);border-radius:8px;padding:16px 18px;margin-bottom:14px;}
+.err-t{font-family:'Bebas Neue',sans-serif;font-size:15px;color:#e08080;margin-bottom:6px;}
+.err-b{font-size:12px;color:#e08080;line-height:1.8;}
+.log{background:var(--s2);border:1px solid var(--bd);border-radius:5px;padding:10px;font-size:11px;color:var(--sub);max-height:220px;overflow-y:auto;line-height:1.9;}
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hd">
+  <h1>競馬予想Analyzer</h1>
+  <p>PASTE &amp; ANALYZE &#8212; データを貼り付けるだけで集計</p>
+</div>
+<div class="legend">
+  <div class="leg"><span class="leg-m">💵</span>激走候補：加点単独1位＆距離・コース指数が両方とも最高指数超え（一番上）</div>
+  <div class="leg"><span class="leg-m" style="color:var(--hon)">◎</span>本命：加点2位（加点1位は💵or⭐）同点なら前走指数低い方</div>
+  <div class="leg"><span class="leg-m" style="color:var(--tai)">○</span>対抗：加点上位 同点なら前走指数低い方（1頭）</div>
+  <div class="leg"><span class="leg-m" style="color:var(--tan)">▲</span>単穴：4指数乖離が最も小さい馬（1頭）</div>
+  <div class="leg"><span class="leg-m" style="color:var(--del)">△</span>連下：コースも指数も平均的な馬（最大2頭）</div>
+  <div class="leg"><span class="leg-m" style="color:#fffaaa">⭐</span>警戒：加点単独1位だが💵条件非該当（△より下）</div>
+  <div class="leg"><span class="leg-m">👹</span>穴馬：距離&amp;コース指数が両方とも最高指数超え（1頭）</div>
+  <div class="leg"><span class="leg-m" style="color:var(--warn)">⚠</span>危険：10倍以下&amp;危険信号1つ以上（印なし馬のみ）</div>
+</div>
+<div class="grid2">
+  <div class="pb">
+    <span class="pl">① 出走馬データ</span>
+    <span class="ps">netkeiba出馬表テキストをそのまま貼り付け</span>
+    <textarea id="t1" class="ta-lg" placeholder="ここに貼り付け"></textarea>
+  </div>
+  <div class="pb">
+    <span class="pl">② 指数データ</span>
+    <span class="ps">netkeiba指数ページテキストをそのまま貼り付け</span>
+    <textarea id="t2" class="ta-lg" placeholder="ここに貼り付け"></textarea>
+  </div>
+  <div class="pb full">
+    <span class="pl">③ コースデータ</span>
+    <span class="ps">データ上位・有利枠・得意騎手などそのまま貼り付け</span>
+    <textarea id="t3" class="ta-sm" placeholder="ここに貼り付け"></textarea>
+  </div>
+</div>
+<button class="run-btn" onclick="analyze()">&#9658; 集計して予想を出す</button>
+<button class="clear-btn" onclick="clearAll()">&#10005; クリア</button>
+<div class="result" id="result"></div>
+</div>
+<script>
+/* ============================================================
+   ユーティリティ
+============================================================ */
+function buildWakuMap(n){
+  var m={};
+  if(n<=8){for(var i=1;i<=n;i++)m[i]=i;return m;}
+  var ex=n-8,si=8-ex,h=1;
+  for(var w=1;w<=8;w++){if(w<=si)m[h++]=w;else{m[h++]=w;m[h++]=w;}}
+  return m;
+}
+function normStr(s){
+  if(!s)return"";
+  return s.replace(/[\uFF21-\uFF3A\uFF41-\uFF5A\uFF10-\uFF19]/g,function(c){
+    return String.fromCharCode(c.charCodeAt(0)-0xFEE0);
+  }).replace(/[\s\u3000\u30FB\uFF65\-]/g,"").toLowerCase();
+}
+function nmatch(a,b){
+  if(!a||!b)return false;
+  var na=normStr(a),nb=normStr(b);
+  return na&&nb&&(na.indexOf(nb)>=0||nb.indexOf(na)>=0);
+}
+function normSas(s){
+  return s.replace("逃げ","逃").replace("先行","先").replace("差し","差")
+          .replace("追い込み","追").replace("捲り","捲").replace("まくり","捲").trim();
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+/* 上位3頭最高値の平均（指数基準値） */
+function base3(horses,field){
+  var v=horses.map(function(h){return h[field];}).filter(function(x){return x>0;});
+  if(!v.length)return 0;
+  v.sort(function(a,b){return b-a;});
+  var top=v.slice(0,Math.min(3,v.length));
+  return top.reduce(function(a,b){return a+b;},0)/top.length;
+}
+
+/* ============================================================
+   ブロック分割（馬番→--形式）
+============================================================ */
+function splitBlocks(raw){
+  var lines=raw.split("\n").map(function(l){return l.trim();});
+  var blocks=[],i=0;
+  while(i<lines.length){
+    if(/^[1-9]\d?$/.test(lines[i])){
+      var num=parseInt(lines[i]),j=i+1;
+      while(j<lines.length&&lines[j]==="")j++;
+      if(j<lines.length&&lines[j]==="--"){
+        var blk=[],k=j+1;
+        while(k<lines.length){
+          var nl=lines[k].trim();
+          if(/^[1-9]\d?$/.test(nl)){
+            var k2=k+1;
+            while(k2<lines.length&&lines[k2].trim()==="")k2++;
+            if(k2<lines.length&&lines[k2].trim()==="--")break;
+          }
+          blk.push(nl);k++;
+        }
+        blocks.push({num:num,lines:blk});i=k;continue;
+      }
+    }
+    i++;
+  }
+  return blocks;
+}
+
+/* ============================================================
+   出走馬データ解析
+============================================================ */
+function parseHorses(raw){
+  var blocks=splitBlocks(raw);
+  if(!blocks.length)return[];
+  var horses=[];
+  blocks.forEach(function(block){
+    var num=block.num;
+    var all=block.lines.filter(function(l){return l.length>0;});
+    var name=num+"番",sire="",damSire="",trainer="",jockey="",tan=0,ninki=0;
+    var dbIdx=-1;
+    for(var i=0;i<all.length;i++){if(all[i].indexOf("のデータベース")>=0){dbIdx=i;break;}}
+    if(dbIdx>=0&&dbIdx+1<all.length)sire=all[dbIdx+1];
+    if(dbIdx>=0&&dbIdx+2<all.length)name=all[dbIdx+2];
+    for(var i=0;i<all.length;i++){var m=all[i].match(/^\((.+)\)$/);if(m){damSire=m[1];break;}}
+    for(var i=0;i<all.length;i++){var m=all[i].match(/^.{2,4}\u30fb(.+)/);if(m){trainer=m[1].split(/[\s\u3000]/)[0];break;}}
+    for(var i=0;i<all.length;i++){var m=all[i].match(/^([\d.]+)\s*\((\d+)人気\)/);if(m){tan=parseFloat(m[1]);ninki=parseInt(m[2]);break;}}
+    var IMO=/^[替▲△◇★☆◎○]/;
+    for(var i=0;i<all.length;i++){
+      if(/^\d+\.\d$/.test(all[i])||all[i]==="初騎乗"){
+        var ji=i-1;
+        if(ji>=0&&/^\d+-\d+-\d+-\d+$/.test(all[ji]))ji--;
+        if(ji>=0&&all[ji]==="初騎乗")ji--;
+        if(ji>=0)jockey=all[ji].replace(IMO,"").trim();
+        break;
+      }
+    }
+    /* 中央馬判定：「栗東・」または「美浦・」を含む行があれば中央馬 */
+    var isCentral=all.some(function(l){return /^(栗東|美浦)[\u30fb\uff65\u00b7]/.test(l);});
+    var ft=all.join(" ");
+    var sm=ft.match(/[先差逃追捲]/g)||[];
+    var sas=sm.filter(function(v,i,a){return a.indexOf(v)===i;});
+    horses.push({num:num,name:name,sire:sire,damSire:damSire,trainer:trainer,
+      jockey:jockey,tan:tan,ninki:ninki,sas:sas,waku:1,isCentral:isCentral,
+      maxIdx:0,distIdx:0,courseIdx:0,lastIdx:0});
+  });
+  if(!horses.some(function(h){return h.ninki>0;})){
+    horses.slice().sort(function(a,b){
+      if(a.tan===0&&b.tan===0)return 0;
+      if(a.tan===0)return 1;if(b.tan===0)return-1;
+      return a.tan-b.tan;
+    }).forEach(function(h,i){h.ninki=i+1;});
+  }
+  return horses;
+}
+
+/* ============================================================
+   指数データ解析
+   列順: 馬名|最高|5走平均|距離|コース|3走|2走|前走|性齢|斤量|騎手|単勝|人気
+   「未」「-」はnull。「*」付きは数値として取得。
+============================================================ */
+function parseIndex(raw,horses){
+  var blocks=splitBlocks(raw);
+  function toN(s){
+    if(!s)return null;
+    s=s.trim().replace(/\*/g,"");
+    if(s===""||s==="未"||s==="-")return null;
+    var n=parseFloat(s);
+    return isNaN(n)?null:n;
+  }
+  blocks.forEach(function(block){
+    var h=null;
+    for(var i=0;i<horses.length;i++){if(horses[i].num===block.num){h=horses[i];break;}}
+    if(!h)return;
+    var all=block.lines.filter(function(l){return l.length>0;});
+    for(var i=0;i<all.length;i++){
+      var parts=all[i].split("\t");
+      if(parts.length<7)continue;
+      var p0=parts[0].trim();
+      var hasName=(p0.length>0&&isNaN(parseFloat(p0))&&toN(p0)===null);
+      var c=hasName?1:0;
+      var mx=toN(parts[c]);
+      var di=toN(parts[c+2]); // 距離
+      var co=toN(parts[c+3]); // コース
+      var la=toN(parts[c+6]); // 前走
+      if(mx===null&&di===null&&co===null)continue;
+      if(hasName&&p0)h.name=p0;
+      h.maxIdx=mx||0;h.distIdx=di||0;h.courseIdx=co||0;h.lastIdx=la||0;
+      if(parts.length>=c+12){
+        var jkn=(parts[c+9]||"").trim();
+        if(jkn&&isNaN(parseFloat(jkn)))h.jockey=jkn;
+        var od=parseFloat((parts[c+10]||"").replace(/[^0-9.]/g,""));
+        if(od>0)h.tan=od;
+        var np=parseInt((parts[c+11]||"").replace(/[^0-9]/g,""));
+        if(np>0)h.ninki=np;
+      }
+      break;
+    }
+  });
+}
+
+/* ============================================================
+   指数色計算（数値から自動逆算）
+   基準値 = メンバー上位3頭の最高値平均
+   赤(r): 基準-3以内 / 橙(o): -5以内 / 肌(y): -10以内 / 灰(g): 0・未
+============================================================ */
+function idxColor(val,base){
+  if(!val||val<=0)return"g";
+  if(base<=0)return"g";
+  var d=val-base;
+  if(d>=-3)return"r";
+  if(d>=-5)return"o";
+  if(d>=-10)return"y";
+  return"n";
+}
+function idxBadge(val,c){
+  var v=(val&&val>0)?val:"未";
+  var cls=c==="r"?"ib ir":c==="o"?"ib io":c==="y"?"ib iy":"ib ig";
+  return"<span class=\""+cls+"\">"+v+"</span>";
+}
+
+/* ============================================================
+   コースデータ解析
+============================================================ */
+var SECS=[
+  {keys:["データ上位"],id:"dataTop",type:"horse",label:"データ上位"},
+  {keys:["コースが得意な馬"],id:"courseGood",type:"horse",label:"コース得意"},
+  {keys:["距離が得意な馬"],id:"distGood",type:"horse",label:"距離得意"},
+  {keys:["競馬場が得意な馬"],id:"placeGood",type:"horse",label:"競馬場得意"},
+  {keys:["馬場状態が得意な馬"],id:"babaGood",type:"horse",label:"馬場得意"},
+  {keys:["レース間隔で実績がある馬","今回のレース間隔"],id:"intGood",type:"horse",label:"間隔実績"},
+  {keys:["調教評価で実績がある馬","今回の調教評価"],id:"trainEval",type:"horse",label:"調教評価"},
+  {keys:["厩舎コメント評価で実績","厩舎コメント"],id:"commEval",type:"horse",label:"厩舎コメント"},
+  {keys:["有利な枠順","有利枠順"],id:"favW",type:"waku",label:"有利枠"},
+  {keys:["好調枠順"],id:"goodW",type:"waku",label:"好調枠"},
+  {keys:["有利な脚質","得意な脚質","コースで有利な脚質"],id:"favS",type:"sas",label:"有利脚質"},
+  {keys:["コースが得意な騎手","得意な騎手"],id:"favJ",type:"text",label:"騎手"},
+  {keys:["コースが得意な調教師","得意な調教師"],id:"favT",type:"text",label:"調教師"},
+  {keys:["実績がある種牡馬","得意な種牡馬"],id:"favSi",type:"text",label:"父"},
+  {keys:["実績がある母父","得意な母父"],id:"favDs",type:"text",label:"母父"},
+  {keys:["期待できる騎手"],id:"goodJ",type:"text",label:"騎手"},
+  {keys:["調教師と相性の良い騎手","馬主と相性の良い騎手","相性の良い騎手"],id:"compJ",type:"text",label:"騎手"}
+];
+var IGNORE=["もっと見る","コース分析","リーディング","終了時点","今週のレース傾向","騎乗騎手分析","出走馬分析","出走履歴","スポンサーリンク"];
+
+function parseData(raw,horses){
+  var res={};SECS.forEach(function(s){res[s.id]=[];});
+  if(!raw||!raw.trim())return res;
+  var lines=raw.split("\n").map(function(l){return l.trim();}).filter(function(l){return l.length>0;});
+  var sec=null;
+  for(var i=0;i<lines.length;i++){
+    var line=lines[i];
+    if(IGNORE.some(function(w){return line.indexOf(w)>=0;})){sec=null;continue;}
+    if(line==="推奨なし"||line==="--")continue;
+    var bestId=null,bestLen=0;
+    for(var si=0;si<SECS.length;si++){
+      for(var ki=0;ki<SECS[si].keys.length;ki++){
+        var k=SECS[si].keys[ki];
+        if(line.indexOf(k)>=0&&k.length>bestLen){bestId=SECS[si].id;bestLen=k.length;}
+      }
+    }
+    if(bestId){sec=bestId;continue;}
+    if(!sec)continue;
+    var def=null;
+    for(var si2=0;si2<SECS.length;si2++){if(SECS[si2].id===sec){def=SECS[si2];break;}}
+    if(!def)continue;
+    if(def.type==="waku"){var mw=line.match(/^(\d)枠/);if(mw)res[sec].push(parseInt(mw[1]));}
+    else if(def.type==="sas"){var ns=normSas(line);if(ns.length>0&&ns.length<=3)res[sec].push(ns);}
+    else if(def.type==="text"){if(line.length>0&&!/^\d+$/.test(line))res[sec].push(line.trim());}
+    else{
+      var mn=line.match(/^(\d{1,2})/);
+      if(mn){var n=parseInt(mn[1]);if(horses.some(function(h){return h.num===n;}))res[sec].push(n);}
+    }
+  }
+  return res;
+}
+
+/* ============================================================
+   コースデータ加点計算
+============================================================ */
+function calcScores(horses,data){
+  var sc={};horses.forEach(function(h){sc[h.num]={total:0,tags:[]};});
+  function add(num,tag){if(sc[num]){sc[num].total++;sc[num].tags.push(tag);}}
+  SECS.filter(function(s){return s.type==="horse";}).forEach(function(s){
+    (data[s.id]||[]).forEach(function(n){add(n,s.label);});
+  });
+  (data.favW||[]).forEach(function(w){horses.forEach(function(h){if(h.waku===w)add(h.num,"有利枠"+w+"枠");});});
+  (data.goodW||[]).forEach(function(w){horses.forEach(function(h){if(h.waku===w)add(h.num,"好調枠"+w+"枠");});});
+  var favS=(data.favS||[]).map(normSas).filter(Boolean);
+  if(favS.length){
+    horses.forEach(function(h){
+      if(!h.sas||!h.sas.length)return;
+      var hit=h.sas.filter(function(s){return favS.indexOf(normSas(s))>=0;});
+      if(hit.length){
+        var u=hit.filter(function(v,i,a){return a.indexOf(v)===i;});
+        add(h.num,"有利脚質("+u.join("/")+")");
+      }
+    });
+  }
+  var allJ=[];
+  ["favJ","goodJ","compJ"].forEach(function(id){
+    (data[id]||[]).forEach(function(jn){if(allJ.indexOf(jn)<0)allJ.push(jn);});
+  });
+  allJ.forEach(function(jn){horses.forEach(function(h){if(nmatch(h.jockey,jn))add(h.num,"騎手("+jn.slice(0,6)+")");});});
+  (data.favT||[]).forEach(function(t){horses.forEach(function(h){if(nmatch(h.trainer,t))add(h.num,"調教師("+t.slice(0,6)+")");});});
+  (data.favSi||[]).forEach(function(s){horses.forEach(function(h){if(nmatch(h.sire,s))add(h.num,"父("+s.slice(0,7)+")");});});
+  (data.favDs||[]).forEach(function(s){horses.forEach(function(h){if(nmatch(h.damSire,s))add(h.num,"母父("+s.slice(0,7)+")");});});
+  return sc;
+}
+
+function wakuOnly(tags){
+  return tags.length>0&&tags.every(function(t){return /^(有利枠|好調枠)/.test(t);});
+}
+
+/* データ上位セット（全8項目の和集合） */
+function dataTopSet(data){
+  var set={};
+  ["dataTop","courseGood","distGood","placeGood","babaGood","intGood","trainEval","commEval"].forEach(function(id){
+    (data[id]||[]).forEach(function(n){set[n]=1;});
+  });
+  return set;
+}
+
+/* ============================================================
+   印割り当てロジック（確定仕様）
+
+   ソート基準：コースデータ加点が主。同点の場合のみ前走指数（低い順）で決める。
+
+   加点1位が1頭だけ → その馬は⭐（警戒）。加点2位の馬が◎。
+   加点1位が2頭     → 前走指数低い方が◎、高い方が○。
+   加点1位が3頭以上 → 前走指数低い順に◎→○→⭐。
+
+   ○: ◎⭐以外の加点上位1頭。同点なら前走指数低い方。
+   ▲: 4指数（最高・距離・コース・前走）の最大−最小が最も小さい1頭（加点無関係）
+   △: コースも指数も平均的な馬。最大2頭。
+      平均的＝加点がメンバー中位 AND 指数（コース・距離）もメンバー中位
+   👹: 距離指数 AND コース指数が両方とも最高指数を超えている馬。1頭のみ。
+      例）最高65・距離77・コース77 → 該当
+      例）最高65・距離77・コース60 → 非該当（両方超えていない）
+   ⚠️: 単勝10倍以下 AND 危険信号1つ以上 AND 印なし馬のみ
+      ①最高-前走落差≥5
+      ②コース&距離両方灰色(g or n)
+      ③4指数（有効値）最大-最小≥10
+============================================================ */
+function assignMarks(horses,sc,ic){
+  var used={};
+  var honmei=null,taikou=null,tanpuku=null,deltaH=[],hoshi=null,kane=null,ana=null,warnH=[];
+
+  /* 加点降順ソート。同点なら前走指数昇順（低い方が上） */
+  var sorted=horses.slice().sort(function(a,b){
+    var sd=sc[b.num].total-sc[a.num].total;
+    if(sd!==0)return sd;
+    /* 同点なら前走指数が低い方を上に */
+    var la=a.lastIdx||0,lb=b.lastIdx||0;
+    return la-lb;
+  });
+
+  var topScore=sorted.length>0?sc[sorted[0].num].total:0;
+
+  /* 加点1位の馬を全部抽出 */
+  var top1=sorted.filter(function(h){return sc[h.num].total===topScore;});
+
+  /* ---- ⭐◎○の割り当て ---- */
+  if(top1.length===1){
+    /* 加点1位が1頭だけ → 💵か⭐かを判定 */
+    var t=top1[0];
+    /* 💵条件：距離指数 AND コース指数が両方とも最高指数より高い */
+    if(t.maxIdx>0&&t.distIdx>0&&t.courseIdx>0&&t.distIdx>t.maxIdx&&t.courseIdx>t.maxIdx){
+      kane=t;
+    } else {
+      hoshi=t;
+    }
+    used[t.num]=1;
+    /* 加点2位（kane/⭐以外）から前走指数低い順で◎ */
+    var rest=sorted.filter(function(h){return!used[h.num];});
+    if(rest.length>0){honmei=rest[0];used[honmei.num]=1;}
+    /* ○: 残りの加点上位1頭 */
+    var rest2=sorted.filter(function(h){return!used[h.num];});
+    if(rest2.length>0){taikou=rest2[0];used[taikou.num]=1;}
+  } else if(top1.length===2){
+    /* 加点1位が2頭 → 前走指数低い方◎、高い方○ */
+    honmei=top1[0];used[honmei.num]=1; /* sortで前走低い方が上 */
+    taikou=top1[1];used[taikou.num]=1;
+    /* ○が埋まったので次の加点上位は▲候補へ */
+  } else {
+    /* 加点1位が3頭以上 → 前走指数低い順に◎→○→⭐ */
+    honmei=top1[0];used[honmei.num]=1;
+    taikou=top1[1];used[taikou.num]=1;
+    hoshi=top1[2];used[hoshi.num]=1;
+    /* 4頭目以降は使用済みにしない（△候補） */
+  }
+
+  /* ○がまだ未設定の場合（1頭だけのケースで2位もいない等） */
+  if(!taikou){
+    var r=sorted.filter(function(h){return!used[h.num];});
+    if(r.length>0){taikou=r[0];used[taikou.num]=1;}
+  }
+
+  /* ▲: 4指数乖離が最も小さい1頭（加点・印状態無関係で全馬から探す） */
+  var minSpread=Infinity,tanpukuCand=null;
+  horses.forEach(function(h){
+    if(used[h.num])return;
+    var vals=[h.maxIdx,h.distIdx,h.courseIdx,h.lastIdx].filter(function(v){return v>0;});
+    if(vals.length<2)return;
+    var spread=Math.max.apply(null,vals)-Math.min.apply(null,vals);
+    if(spread<minSpread){minSpread=spread;tanpukuCand=h;}
+  });
+  if(tanpukuCand){tanpuku=tanpukuCand;used[tanpuku.num]=1;}
+
+  /* △: コースも指数も平均的な馬。最大2頭。
+     平均的＝加点がメンバー中央値付近（中位）AND コース/距離指数が中位(y=肌色) */
+  var scVals=horses.map(function(h){return sc[h.num].total;}).sort(function(a,b){return a-b;});
+  var medScore=scVals[Math.floor(scVals.length/2)]||0;
+  var deltaPool=sorted.filter(function(h){
+    if(used[h.num])return false;
+    var s=sc[h.num].total;
+    var c=ic[h.num];
+    /* 加点が中位（中央値±1以内） */
+    var scoreOk=Math.abs(s-medScore)<=1;
+    /* コースまたは距離指数が肌色(y)または橙(o)、つまり極端な赤でも灰でもない */
+    var idxMid=(c.dist==="y"||c.dist==="o"||c.course==="y"||c.course==="o");
+    return scoreOk&&idxMid;
+  });
+  deltaPool.slice(0,2).forEach(function(h){deltaH.push(h);used[h.num]=1;});
+
+  /* 👹: 距離指数 AND コース指数が両方とも最高指数を超えている馬。1頭。
+     distIdx > maxIdx AND courseIdx > maxIdx の両方を満たす。
+     複数いれば (distIdx+courseIdx-maxIdx*2) が最大の馬（最も超え幅が大きい）*/
+  var anaCand=horses.filter(function(h){
+    if(used[h.num])return false;
+    if(h.maxIdx<=0||h.distIdx<=0||h.courseIdx<=0)return false;
+    return h.distIdx>h.maxIdx&&h.courseIdx>h.maxIdx;
+  });
+  if(anaCand.length>0){
+    anaCand.sort(function(a,b){
+      var sa=(a.distIdx+a.courseIdx-a.maxIdx*2);
+      var sb=(b.distIdx+b.courseIdx-b.maxIdx*2);
+      return sb-sa;
+    });
+    ana=anaCand[0];used[ana.num]=1;
+  }
+
+  /* ⚠️: 印なし馬のみ / 単勝10倍以下 / 危険信号1つ以上 */
+  horses.forEach(function(h){
+    if(used[h.num])return;
+    if(h.tan<=0||h.tan>10)return;
+    var sigs=[];
+    if(h.maxIdx>0&&h.lastIdx>0&&(h.maxIdx-h.lastIdx)>=5)
+      sigs.push("最高"+h.maxIdx+"→前走"+h.lastIdx+"（落差"+(h.maxIdx-h.lastIdx)+"）");
+    var c=ic[h.num];
+    if((c.dist==="g"||c.dist==="n")&&(c.course==="g"||c.course==="n"))
+      sigs.push("コース・距離指数なし");
+    var vals=[h.maxIdx,h.distIdx,h.courseIdx,h.lastIdx].filter(function(v){return v>0;});
+    if(vals.length>=2){
+      var mx=Math.max.apply(null,vals),mn=Math.min.apply(null,vals);
+      if(mx-mn>=10)sigs.push("指数落差"+(mx-mn)+"（最大"+mx+"最小"+mn+"）");
+    }
+    if(sigs.length)warnH.push({h:h,sigs:sigs});
+  });
+
+  var noneH=horses.filter(function(h){return!used[h.num];});
+  return{honmei:honmei,taikou:taikou,tanpuku:tanpuku,deltaH:deltaH,hoshi:hoshi,kane:kane,ana:ana,warnH:warnH,noneH:noneH};
+}
+
+/* ============================================================
+   行生成
+============================================================ */
+function makeRow(h,s,mark,markCol,maxScore,ic,rowBg){
+  var pct=maxScore>0?Math.round(s.total/maxScore*100):0;
+  var col=s.total>=4?"var(--acc)":s.total>=2?"var(--blue)":"var(--del)";
+  var tgs=s.tags.length
+    ?s.tags.map(function(t){return"<span class=\"tag\">"+esc(t)+"</span>";}).join("")
+    :"<span style=\"color:#333;font-size:10px\">加点なし</span>";
+  var c=ic[h.num];
+  var idxRow=(h.maxIdx||h.distIdx||h.courseIdx||h.lastIdx)
+    ?"<div style=\"font-size:10px;margin-top:3px;display:flex;flex-wrap:wrap;gap:2px;align-items:center\">"
+      +"<span style=\"color:#444;font-size:9px\">最高</span>"+idxBadge(h.maxIdx,c.max)
+      +"<span style=\"color:#444;font-size:9px\">距離</span>"+idxBadge(h.distIdx,c.dist)
+      +"<span style=\"color:#444;font-size:9px\">コース</span>"+idxBadge(h.courseIdx,c.course)
+      +"<span style=\"color:#444;font-size:9px\">前走</span>"+idxBadge(h.lastIdx,c.last)
+      +"</div>"
+    :"";
+  var sub=[];
+  if(h.isCentral!==undefined){
+    sub.push(h.isCentral
+      ?"<span style=\"font-size:9px;background:#1a2a4a;border:1px solid var(--blue);border-radius:2px;padding:1px 4px;color:#88aaff\">中央</span>"
+      :"<span style=\"font-size:9px;background:#1a2a1a;border:1px solid var(--green);border-radius:2px;padding:1px 4px;color:#88cc88\">地方</span>"
+    );
+  }
+  if(h.jockey)sub.push(esc(h.jockey));
+  if(h.trainer)sub.push("調:"+esc(h.trainer));
+  if(h.sire)sub.push("父:"+esc(h.sire));
+  var mc=mark
+    ?"<div class=\"mc\" style=\"color:"+markCol+"\">"+esc(mark)+"</div>"
+    :"<div class=\"mc\" style=\"color:var(--del)\">-</div>";
+  var tanCol=h.tan>0&&h.tan<=5?"var(--red)":h.tan<=10?"var(--warn)":h.tan>=50?"var(--ana)":"var(--sub)";
+  return"<tr style=\"background:"+rowBg+"\">"
+    +"<td class=\"tc\">"+mc+"</td>"
+    +"<td class=\"tc\"><div class=\"wc w"+h.waku+"\" style=\"margin:auto\">"+h.num+"</div></td>"
+    +"<td class=\"tl\">"
+      +"<div style=\"font-weight:700;font-size:13px\">"+esc(h.name)+"</div>"
+      +(sub.length?"<div style=\"font-size:10px;color:var(--sub);margin-top:2px\">"+sub.join(" / ")+"</div>":"")
+      +idxRow
+      +"<div class=\"bar-w\"><div class=\"bar-f\" style=\"width:"+pct+"%\"></div></div>"
+      +"<div class=\"tags\">"+tgs+"</div>"
+    +"</td>"
+    +"<td class=\"tc sc\" style=\"color:"+col+"\">"+s.total+"</td>"
+    +"<td class=\"tc\"><span class=\"tan-v\" style=\"color:"+tanCol+"\">"+(h.tan>0?h.tan:"-")+"</span></td>"
+    +"</tr>";
+}
+function divRow(color,label){
+  return"<tr class=\"div-row\"><td colspan=\"5\"><span class=\"div-lbl\" style=\"color:"+color+"\">"+label+"</span></td></tr>";
+}
+
+/* ============================================================
+   メイン解析
+============================================================ */
+function analyze(){
+  var r1=document.getElementById("t1").value;
+  var r2=document.getElementById("t2").value;
+  var r3=document.getElementById("t3").value;
+  var resEl=document.getElementById("result");
+  resEl.innerHTML="";resEl.className="result";
+
+  if(!r1.trim()){
+    resEl.innerHTML="<div class=\"err\"><div class=\"err-t\">① 出走馬データが入力されていません</div></div>";
+    resEl.className="result show";return;
+  }
+  if(!r2.trim()){
+    resEl.innerHTML="<div class=\"err\"><div class=\"err-t\">② 指数データが入力されていません</div></div>";
+    resEl.className="result show";return;
+  }
+
+  var horses=parseHorses(r1);
+  if(!horses.length){
+    resEl.innerHTML="<div class=\"err\"><div class=\"err-t\">出走馬データを読み取れませんでした</div></div>";
+    resEl.className="result show";return;
+  }
+
+  parseIndex(r2,horses);
+
+  var n=horses.length;
+  var wm=buildWakuMap(n);
+  horses.forEach(function(h){h.waku=wm[h.num]||1;});
+
+  var data=parseData(r3,horses);
+  var sc=calcScores(horses,data);
+  var topSet=dataTopSet(data);
+
+  /* 指数基準値 */
+  var bMax=base3(horses,"maxIdx");
+  var bDist=base3(horses,"distIdx");
+  var bCourse=base3(horses,"courseIdx");
+  var bLast=base3(horses,"lastIdx");
+
+  /* 各馬の指数色 */
+  var ic={};
+  horses.forEach(function(h){
+    ic[h.num]={
+      max:   idxColor(h.maxIdx,  bMax),
+      dist:  idxColor(h.distIdx, bDist),
+      course:idxColor(h.courseIdx,bCourse),
+      last:  idxColor(h.lastIdx, bLast)
+    };
+  });
+
+  /* 交流レース検出：中央馬と地方馬が混在しているか */
+  var hasCentral=horses.some(function(h){return h.isCentral;});
+  var hasChiho=horses.some(function(h){return!h.isCentral;});
+  var isKoryu=hasCentral&&hasChiho;
+  var koryuHTML="";
+  if(isKoryu){
+    var cCount=horses.filter(function(h){return h.isCentral;}).length;
+    var lCount=horses.filter(function(h){return!h.isCentral;}).length;
+    koryuHTML="<div style=\"background:#1a1a2a;border:2px solid var(--warn);border-radius:8px;padding:12px 16px;margin-bottom:14px;\">"
+      +"<div style=\"font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;color:var(--warn);margin-bottom:6px;\">⚠️ 交流レース検出</div>"
+      +"<div style=\"font-size:12px;color:var(--txt);line-height:1.8;\">"
+      +"中央馬 <strong style=\"color:#88aaff\">"+cCount+"頭</strong> ／ 地方馬 <strong style=\"color:#88cc88\">"+lCount+"頭</strong> が混在しています。<br>"
+      +"地方馬はコースデータで上位に来やすく、中央馬は指数が高くなりやすい傾向があります。<br>"
+      +"<strong style=\"color:var(--warn)\">各馬の中央/地方バッジを確認しながら最終判断してください。</strong>"
+      +"</div></div>";
+  }
+
+  var marks=assignMarks(horses,sc,ic);
+
+  var maxScore=1;
+  horses.forEach(function(h){if(sc[h.num].total>maxScore)maxScore=sc[h.num].total;});
+
+  /* テーブル生成 */
+  var rows="";
+
+  /* 💵 一番上（加点単独1位かつ距離&コース指数が両方最高超え） */
+  if(marks.kane){
+    rows+=divRow("#4ab87a","💵 激走候補（加点単独1位・距離&コース指数が最高超え）");
+    rows+=makeRow(marks.kane,sc[marks.kane.num],"💵","#4ab87a",maxScore,ic,"rgba(74,184,122,0.06)");
+  }
+
+  /* ◎ */
+  if(marks.honmei)
+    rows+=makeRow(marks.honmei,sc[marks.honmei.num],"◎","var(--hon)",maxScore,ic,"rgba(212,168,67,0.07)");
+
+  /* ○ */
+  if(marks.taikou)
+    rows+=makeRow(marks.taikou,sc[marks.taikou.num],"○","var(--tai)",maxScore,ic,"rgba(74,143,212,0.05)");
+
+  /* ▲ */
+  if(marks.tanpuku)
+    rows+=makeRow(marks.tanpuku,sc[marks.tanpuku.num],"▲","var(--tan)",maxScore,ic,"rgba(224,120,64,0.05)");
+
+  /* △ */
+  if(marks.deltaH.length){
+    marks.deltaH.forEach(function(h){
+      rows+=makeRow(h,sc[h.num],"△","var(--del)",maxScore,ic,"");
+    });
+  }
+
+  /* ⭐ △の下に表示 */
+  if(marks.hoshi){
+    rows+=divRow("#fffaaa","⭐ 警戒馬（加点単独1位・よく飛ぶ）");
+    rows+=makeRow(marks.hoshi,sc[marks.hoshi.num],"⭐","#fffaaa",maxScore,ic,"rgba(255,250,170,0.03)");
+  }
+
+  /* 👹 */
+  if(marks.ana){
+    rows+=divRow("var(--ana)","👹 穴馬（距離&コース指数が両方とも最高指数超え）");
+    rows+=makeRow(marks.ana,sc[marks.ana.num],"👹","var(--ana)",maxScore,ic,"rgba(74,184,122,0.04)");
+  }
+
+  /* 印なし */
+  if(marks.noneH.length){
+    rows+=divRow("var(--sub)","印なし");
+    marks.noneH.forEach(function(h){
+      rows+=makeRow(h,sc[h.num],"","",maxScore,ic,"");
+    });
+  }
+
+  /* ⚠️危険馬 */
+  var warnHTML="";
+  if(marks.warnH.length){
+    warnHTML="<div class=\"sec\" style=\"animation-delay:.1s\"><div class=\"sec-t\">⚠ 危険馬（10倍以下・危険信号あり・印なし馬のみ）</div>";
+    marks.warnH.forEach(function(item){
+      var h=item.h;
+      warnHTML+="<div class=\"warn-card\">"
+        +"<div class=\"wc w"+h.waku+"\" style=\"flex-shrink:0\">"+h.num+"</div>"
+        +"<div style=\"flex:1;min-width:0\">"
+          +"<div style=\"font-weight:700;font-size:13px\">"+esc(h.name)
+            +"<span style=\"font-size:11px;color:var(--sub);font-weight:400;margin-left:8px\">"+h.tan+"倍</span></div>"
+          +"<div style=\"margin-top:5px;display:flex;flex-wrap:wrap;gap:4px\">"
+            +item.sigs.map(function(s){return"<span class=\"tag-d\">"+esc(s)+"</span>";}).join("")
+          +"</div>"
+        +"</div></div>";
+    });
+    warnHTML+="</div>";
+  }
+
+  /* 整合性チェック */
+  var hn={};horses.forEach(function(h){hn[h.num]=1;});
+  var adn=[];
+  ["dataTop","courseGood","distGood","placeGood","babaGood","intGood","trainEval","commEval"].forEach(function(id){
+    (data[id]||[]).forEach(function(n){if(adn.indexOf(n)<0)adn.push(n);});
+  });
+  var unn=adn.filter(function(n){return!hn[n];});
+  var errHTML="";
+  if(adn.length&&unn.length/adn.length>=0.5){
+    errHTML="<div class=\"err\"><div class=\"err-t\">データの不一致を検出</div>"
+      +"<div class=\"err-b\">出走馬に存在しない馬番（"+unn.join("・")+"番）がコースデータに含まれています。貼り付けデータを確認してください。</div></div>";
+  }
+
+  /* 解析ログ */
+  var log=["✅ "+n+"頭立て読み取り完了"];
+  log.push("指数基準値 → 最高:"+Math.round(bMax)+" 距離:"+Math.round(bDist)+" コース:"+Math.round(bCourse)+" 前走:"+Math.round(bLast));
+  log.push("赤圏閾値 → 距離≥"+Math.round(bDist-3)+" コース≥"+Math.round(bCourse-3));
+  var wmLog=[];Object.keys(wm).forEach(function(k){wmLog.push(k+"→"+wm[k]+"枠");});
+  log.push("枠マップ: "+wmLog.join(" "));
+  if(data.favS&&data.favS.length)log.push("有利脚質: "+data.favS.join("・"));
+  if(data.favW&&data.favW.length)log.push("有利枠: "+data.favW.join("・")+"枠");
+  SECS.filter(function(s){return s.type==="horse";}).forEach(function(s){
+    if(data[s.id]&&data[s.id].length)log.push(s.label+": "+data[s.id].join("・")+"番");
+  });
+  log.push("--- 印 ---");
+  if(marks.kane)  log.push("💵 "+marks.kane.num+"番 "+marks.kane.name+" 加点"+sc[marks.kane.num].total+" 最高"+marks.kane.maxIdx+" 距離"+marks.kane.distIdx+" コース"+marks.kane.courseIdx);
+  if(marks.hoshi) log.push("⭐ "+marks.hoshi.num+"番 "+marks.hoshi.name+" 加点"+sc[marks.hoshi.num].total+"（単独1位・警戒）");
+  if(marks.honmei)log.push("◎ "+marks.honmei.num+"番 "+marks.honmei.name+" 加点"+sc[marks.honmei.num].total+" 前走"+marks.honmei.lastIdx);
+  else            log.push("◎ なし");
+  if(marks.taikou)log.push("○ "+marks.taikou.num+"番 "+marks.taikou.name+" 加点"+sc[marks.taikou.num].total+" 前走"+marks.taikou.lastIdx);
+  if(marks.tanpuku){
+    var tv=[marks.tanpuku.maxIdx,marks.tanpuku.distIdx,marks.tanpuku.courseIdx,marks.tanpuku.lastIdx].filter(function(v){return v>0;});
+    var tsp=tv.length>=2?Math.max.apply(null,tv)-Math.min.apply(null,tv):"-";
+    log.push("▲ "+marks.tanpuku.num+"番 "+marks.tanpuku.name+" 4指数乖離:"+tsp);
+  }
+  marks.deltaH.forEach(function(h){log.push("△ "+h.num+"番 "+h.name+" 加点"+sc[h.num].total);});
+  if(marks.ana)   log.push("👹 "+marks.ana.num+"番 "+marks.ana.name+" 最高"+marks.ana.maxIdx+" 距離"+marks.ana.distIdx+" コース"+marks.ana.courseIdx);
+  marks.warnH.forEach(function(item){log.push("⚠ "+item.h.num+"番 "+item.h.name+" "+item.h.tan+"倍 → "+item.sigs.join(" / "));});
+  log.push("--- 全馬指数 ---");
+  horses.forEach(function(h){
+    var c=ic[h.num];
+    log.push(h.num+"番 "+h.name
+      +" 最高:"+h.maxIdx+"["+c.max+"]"
+      +" 距離:"+h.distIdx+"["+c.dist+"]"
+      +" コース:"+h.courseIdx+"["+c.course+"]"
+      +" 前走:"+h.lastIdx+"["+c.last+"]"
+      +" 加点:"+sc[h.num].total
+      +" オッズ:"+h.tan);
+  });
+
+  resEl.innerHTML=errHTML+koryuHTML
+    +"<div class=\"sec\" style=\"animation-delay:.05s\"><div class=\"sec-t\">予想印 / 全馬集計</div>"
+    +"<div style=\"overflow-x:auto\"><table>"
+    +"<thead><tr>"
+    +"<th style=\"width:40px\">印</th>"
+    +"<th style=\"width:36px\">馬番</th>"
+    +"<th class=\"tl\">馬名 / 騎手 / 指数&nbsp;"
+      +"<span style=\"font-weight:400;color:#555;font-size:9px\">赤=上位互角 橙=互角圏 肌=やや劣 灰=未</span></th>"
+    +"<th style=\"width:36px\">加点</th>"
+    +"<th style=\"width:52px\">単勝</th>"
+    +"</tr></thead>"
+    +"<tbody>"+rows+"</tbody></table></div></div>"
+    +warnHTML
+    +"<div class=\"sec\" style=\"animation-delay:.15s\"><div class=\"sec-t\">SNS投稿用</div>"
+    +"<div style=\"margin-bottom:10px;display:flex;gap:8px;align-items:center\">"
+      +"<input id=\"sns-race\" type=\"text\" placeholder=\"レース名を入力（例：船橋 2R）\""
+        +" style=\"flex:1;background:var(--s2);border:1px solid var(--bd);border-radius:5px;color:var(--txt);font-family:'Noto Sans JP',sans-serif;font-size:12px;padding:8px 10px;outline:none;\">"
+      +"<button onclick=\"generateSNS()\" style=\"padding:8px 14px;background:var(--blue);border:none;border-radius:5px;color:#fff;font-family:'Noto Sans JP',sans-serif;font-size:12px;cursor:pointer;white-space:nowrap;\">生成</button>"
+    +"</div>"
+    +"<textarea id=\"sns-out\" readonly style=\"width:100%;height:160px;background:var(--s2);border:1px solid var(--bd);border-radius:5px;color:var(--txt);font-family:'Noto Sans JP',sans-serif;font-size:12px;padding:10px;resize:vertical;outline:none;line-height:1.8;\" placeholder=\"レース名を入力して「生成」を押してください\"></textarea>"
+    +"<button onclick=\"copySNS()\" style=\"display:block;width:100%;margin-top:8px;padding:10px;background:var(--acc);border:none;border-radius:5px;color:#000;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:3px;cursor:pointer;\">コピー</button>"
+    +"</div>"
+    +"<div class=\"sec\" style=\"animation-delay:.2s\"><div class=\"sec-t\">解析ログ</div>"
+    +"<div class=\"log\">"+log.join("<br>")+"</div></div>";
+
+  /* SNS生成用にmarksを保存 */
+  window._lastMarks=marks;
+  window._lastSc=sc;
+
+  resEl.className="result show";
+  resEl.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function generateSNS(){
+  var race=document.getElementById("sns-race").value.trim()||"今日の予想";
+  var m=window._lastMarks;
+  if(!m){alert("先に集計してください");return;}
+  var lines=[];
+  lines.push("【"+race+"】");
+  lines.push("");
+  function fmt(mark,h){
+    var jk=h.jockey?"（"+h.jockey+"）":"";
+    var od=h.tan>0?h.tan+"倍":"";
+    return mark+" "+h.num+"番 "+h.name+jk+(od?" "+od:"");
+  }
+  if(m.kane)  lines.push(fmt("💵",m.kane));
+  if(m.honmei)lines.push(fmt("◎",m.honmei));
+  if(m.taikou)lines.push(fmt("○",m.taikou));
+  if(m.tanpuku)lines.push(fmt("▲",m.tanpuku));
+  m.deltaH.forEach(function(h){lines.push(fmt("△",h));});
+  if(m.hoshi) lines.push(fmt("⭐",m.hoshi));
+  if(m.ana)   lines.push(fmt("👹",m.ana));
+  lines.push("");
+  lines.push("※予想段階のオッズです。");
+  lines.push("馬券は自分の狙い目のオッズなら買いましょう👍");
+  lines.push("");
+  var ken=[];
+  if(m.kane&&m.honmei)ken.push("💵◎ 馬連・ワイド");
+  if(m.honmei&&(m.taikou||m.tanpuku||m.deltaH.length))ken.push("◎軸→○▲△流し");
+  if(m.ana)ken.push("👹絡み 馬連・ワイド");
+  if(ken.length)lines.push("馬券："+ken.join(" / "));
+  lines.push("");
+  lines.push("#競馬予想 #穴馬 #ノージル君");
+  document.getElementById("sns-out").value=lines.join("\n");
+}
+function copySNS(){
+  var el=document.getElementById("sns-out");
+  if(!el.value){alert("先に生成してください");return;}
+  el.select();
+  el.setSelectionRange(0,99999);
+  try{
+    document.execCommand("copy");
+    alert("コピーしました");
+  }catch(e){
+    /* モバイル対応 */
+    if(navigator.clipboard){navigator.clipboard.writeText(el.value).then(function(){alert("コピーしました");});}
+  }
+}
+function clearAll(){
+  ["t1","t2","t3"].forEach(function(id){document.getElementById(id).value="";});
+  var r=document.getElementById("result");r.innerHTML="";r.className="result";
+  window._lastMarks=null;window._lastSc=null;
+}
+</script>
+</body>
+</html>
